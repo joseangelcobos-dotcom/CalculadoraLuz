@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Factura Eléctrica</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.4rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .results {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid #eee;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .total-final {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #28a745;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Calculadora de Luz</h2>
+    
+    <div class="input-group">
+        <label>Potencia Contratada P1 (kW)</label>
+        <input type="number" id="p1_pot" step="0.01" placeholder="Ej: 4.6">
+    </div>
+    <div class="input-group">
+        <label>Precio Potencia P1 (€/kW/día)</label>
+        <input type="number" id="p1_pre" step="0.000001" placeholder="Ej: 0.082">
+    </div>
+    <div class="input-group">
+        <label>Potencia Contratada P2 (kW)</label>
+        <input type="number" id="p2_pot" step="0.01" placeholder="Ej: 4.6">
+    </div>
+    <div class="input-group">
+        <label>Precio Potencia P2 (€/kW/día)</label>
+        <input type="number" id="p2_pre" step="0.000001" placeholder="Ej: 0.012">
+    </div>
+
+    <div class="input-group">
+        <label>Días de facturación</label>
+        <input type="number" id="dias" placeholder="Ej: 30">
+    </div>
+    <div class="input-group">
+        <label>Consumo del mes (kWh)</label>
+        <input type="number" id="consumo_total" placeholder="Ej: 250">
+    </div>
+    <div class="input-group">
+        <label>Precio del Consumo (€/kWh)</label>
+        <input type="number" id="precio_consumo" step="0.000001" placeholder="Ej: 0.15">
+    </div>
+
+    <button onclick="calcular()">Calcular Total</button>
+
+    <div class="results" id="res_container" style="display:none;">
+        <div class="result-item">
+            <span>Total Potencias (sin días):</span>
+            <span id="res_potencias">0.00 €</span>
+        </div>
+        <div class="result-item">
+            <span>Total Consumo:</span>
+            <span id="res_consumo">0.00 €</span>
+        </div>
+        <div class="result-item">
+            <span>Subtotal (C + P):</span>
+            <span id="res_subtotal">0.00 €</span>
+        </div>
+        <div class="result-item total-final">
+            <span>Total Factura:</span>
+            <span id="res_final">0.00 €</span>
+        </div>
+    </div>
+</div>
+
+<script>
+function calcular() {
+    // Obtener valores
+    const p1_pot = parseFloat(document.getElementById('p1_pot').value) || 0;
+    const p1_pre = parseFloat(document.getElementById('p1_pre').value) || 0;
+    const p2_pot = parseFloat(document.getElementById('p2_pot').value) || 0;
+    const p2_pre = parseFloat(document.getElementById('p2_pre').value) || 0;
+    const dias = parseFloat(document.getElementById('dias').value) || 1;
+    const consumo = parseFloat(document.getElementById('consumo_total').value) || 0;
+    const precio_con = parseFloat(document.getElementById('precio_consumo').value) || 0;
+
+    // 1. Cálculo de potencias (multiplicado por los días de facturación)
+    const totalPotencias = ((p1_pot * p1_pre) + (p2_pot * p2_pre)) * dias;
+
+    // 2. Cálculo de consumo
+    const totalConsumo = consumo * precio_con;
+
+    // 3. Suma de ambos
+    const sumaJuntos = totalPotencias + totalConsumo;
+
+    // 4. Aplicar fórmula final según orden estricto:
+    // (Total * 1,0511 + 1) * 1,21
+    let paso1 = sumaJuntos * 1.0511;
+    let paso2 = paso1 + 1;
+    let totalFinal = paso2 * 1.21;
+
+    // Mostrar resultados
+    document.getElementById('res_container').style.display = 'block';
+    document.getElementById('res_potencias').innerText = totalPotencias.toFixed(2) + " €";
+    document.getElementById('res_consumo').innerText = totalConsumo.toFixed(2) + " €";
+    document.getElementById('res_subtotal').innerText = sumaJuntos.toFixed(2) + " €";
+    document.getElementById('res_final').innerText = totalFinal.toFixed(2) + " €";
+}
+</script>
+
+</body>
+</html>
